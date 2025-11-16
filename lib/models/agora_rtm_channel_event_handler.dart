@@ -5,17 +5,17 @@ class AgoraRtmChannelEventHandler {
   final Function(dynamic error)? onError;
 
   /// Occurs when receiving a channel message.
-  final Function(RtmMessage message, RtmChannelMember fromMember)?
+  final Function(MessageEvent messageEvent)?
       onMessageReceived;
 
   /// Occurs when a user joins the channel.
-  final Function(RtmChannelMember member)? onMemberJoined;
+  final Function(PresenceEvent presenceEvent)? onMemberJoined;
 
   /// Occurs when a channel member leaves the channel.
-  final Function(RtmChannelMember member)? onMemberLeft;
+  final Function(PresenceEvent presenceEvent)? onMemberLeft;
 
   /// Occurs when channel attribute updated.
-  final Function(List<RtmChannelAttribute> attributes)? onAttributesUpdated;
+  final Function(StorageEvent storageEvent)? onAttributesUpdated;
 
   /// Occurs when channel member count updated.
   final Function(int count)? onMemberCountUpdated;

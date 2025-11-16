@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' show log, Level;
 
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:agora_uikit/agora_uikit.dart';
@@ -51,8 +52,18 @@ Future<void> endCall({required SessionController sessionController}) async {
   await sessionController.value.engine?.stopPreview();
   await sessionController.value.engine?.leaveChannel();
   if (sessionController.value.connectionData!.rtmEnabled) {
-    await sessionController.value.agoraRtmChannel?.leave();
-    await sessionController.value.agoraRtmClient?.logout();
+    if (sessionController.value.agoraRtmChannel != null) {
+      final leaveResult = await sessionController.value.agoraRtmChannel!.leave();
+      if (leaveResult.$1.error) {
+        log('Failed to leave RTM channel: ${leaveResult.$1.reason}', level: Level.warning.value);
+      }
+    }
+    if (sessionController.value.agoraRtmClient != null) {
+      final logoutResult = await sessionController.value.agoraRtmClient!.logout();
+      if (logoutResult.$1.error) {
+        log('Failed to logout from RTM: ${logoutResult.$1.reason}', level: Level.warning.value);
+      }
+    }
   }
   await sessionController.value.engine?.release();
 }

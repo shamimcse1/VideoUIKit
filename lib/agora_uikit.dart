@@ -44,24 +44,24 @@ export 'package:agora_rtc_engine/agora_rtc_engine.dart'
         UploadErrorReason;
 export 'package:agora_rtm/agora_rtm.dart'
     show
-        AgoraRtmChannelException,
-        AgoraRtmClientException,
-        RtmMessage,
-        RtmAttribute,
-        RtmChannelAttribute,
-        RtmChannelMember,
-        RtmChannelMemberCount,
+        AgoraRtmException,
+        RtmClient,
+        StreamChannel,
+        RtmConfig,
+        RtmStatus,
+        MessageEvent,
+        PresenceEvent,
+        LinkStateEvent,
+        TokenEvent,
+        StorageEvent,
         RtmAreaCode,
-        RtmCloudProxyType,
         RtmConnectionChangeReason,
         RtmConnectionState,
-        RtmLocalInvitationState,
-        RtmServiceContext,
-        RtmLogFilter,
+        RtmLinkState,
         RtmMessageType,
-        RtmPeerOnlineState,
-        RtmPeerSubscriptionOption,
-        RtmRemoteInvitationState;
+        RtmChannelType,
+        RtmTokenEventType,
+        RtmServiceType;
 export 'package:permission_handler/permission_handler.dart';
 
 export 'models/agora_channel_data.dart' show AgoraChannelData;

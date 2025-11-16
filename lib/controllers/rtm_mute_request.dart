@@ -7,12 +7,12 @@ import 'package:agora_uikit/models/agora_rtm_mute_request.dart';
 import 'package:agora_uikit/models/rtm_message.dart';
 import 'package:agora_uikit/src/enums.dart';
 
-void hostControl({
+Future<void> hostControl({
   required int index,
   required bool mute,
   required SessionController sessionController,
   required Device device,
-}) {
+}) async {
   String? peerId;
 
   var muteRequest = MuteRequest(
@@ -24,18 +24,26 @@ void hostControl({
 
   var json = jsonEncode(muteRequest);
   Message message = Message(text: json);
-  RtmMessage msg = RtmMessage.fromText(message.text);
-  sessionController.value.uidToUserIdMap!.forEach((key, val) {
-    if (key == sessionController.value.users[index].uid) {
-      peerId = val;
-      if (sessionController.value.isLoggedIn) {
-        sessionController.value.agoraRtmClient
-            ?.sendMessageToPeer2(peerId!, msg);
+  
+  for (var entry in sessionController.value.uidToUserIdMap!.entries) {
+    if (entry.key == sessionController.value.users[index].uid) {
+      peerId = entry.value;
+      if (sessionController.value.isLoggedIn && peerId != null) {
+        final publishResult = await sessionController.value.agoraRtmClient!
+            .publish(
+          peerId,
+          message.text,
+          channelType: RtmChannelType.user,
+        );
+        if (publishResult.$1.error) {
+          log("Failed to send mute request: ${publishResult.$1.reason}", level: Level.warning.value);
+        }
+        return;
       } else {
         log("User not logged in", level: Level.warning.value);
+        return;
       }
-    } else {
-      log("Peer RTM ID not found", level: Level.warning.value);
     }
-  });
+  }
+  log("Peer RTM ID not found", level: Level.warning.value);
 }

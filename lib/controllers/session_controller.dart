@@ -56,11 +56,15 @@ class SessionController extends ValueNotifier<AgoraSettings> {
   /// Function to initialize the Agora RTM client.
   Future<void> initializeRtm(
       AgoraRtmClientEventHandler agoraRtmClientEventHandler) async {
-    value = value.copyWith(
-      agoraRtmClient: await AgoraRtmClient.createInstance(
-        value.connectionData!.appId,
-      ),
+    final result = await RTM(
+      value.connectionData!.appId,
+      value.generatedRtmId ?? DateTime.now().millisecondsSinceEpoch.toString(),
     );
+    if (result.$1.error) {
+      log('Failed to create RTM client: ${result.$1.reason}', level: Level.error.value);
+      return;
+    }
+    value = value.copyWith(agoraRtmClient: result.$2);
     if (value.agoraRtmClient != null) {
       addListener(() {
         createRtmClientEvents(agoraRtmClientEventHandler);
@@ -78,7 +82,8 @@ class SessionController extends ValueNotifier<AgoraSettings> {
     log("SDK initialized: ${value.engine}", level: Level.error.value);
     // Getting SDK versions and assigning them
     SDKBuildInfo? rtcVersion = await value.engine?.getVersion();
-    AgoraVersions.staticRTM = await AgoraRtmClient.getSdkVersion();
+    // Note: SDK version retrieval may need to be updated based on new API
+    // AgoraVersions.staticRTM = await AgoraRtmClient.getSdkVersion();
     if (rtcVersion?.version.toString() != null) {
       AgoraVersions.staticRTC = rtcVersion!.version.toString();
     }

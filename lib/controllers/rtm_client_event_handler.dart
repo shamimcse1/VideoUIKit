@@ -10,64 +10,69 @@ import 'package:agora_uikit/models/rtm_message.dart';
 import 'package:agora_uikit/src/enums.dart';
 
 Future<void> rtmClientEventHandler({
-  required AgoraRtmClient agoraRtmClient,
+  required RtmClient agoraRtmClient,
   required AgoraRtmClientEventHandler agoraRtmClientEventHandler,
   required SessionController sessionController,
 }) async {
   const String tag = "AgoraVideoUIKit";
 
-  agoraRtmClient.onMessageReceived = (RtmMessage message, String peerId) {
-    agoraRtmClientEventHandler.onMessageReceived?.call(message, peerId);
-    Message msg = Message(text: message.text);
-    String? messageType;
+  agoraRtmClient.addListener(
+    message: (MessageEvent event) {
+      agoraRtmClientEventHandler.onMessageReceived?.call(event);
+      
+      // Extract message text from event
+      String? messageText;
+      if (event.messageType == RtmMessageType.string && event.message != null) {
+        messageText = String.fromCharCodes(event.message!);
+      } else if (event.message != null) {
+        messageText = String.fromCharCodes(event.message!);
+      }
+      
+      if (messageText != null) {
+        Message msg = Message(text: messageText);
+        String? messageType;
 
-    final body = json.decode(message.text);
-    messageType = body['messageType'];
+        try {
+          final body = json.decode(messageText);
+          messageType = body['messageType'];
+        } catch (e) {
+          log('Error decoding message: $e', level: Level.error.value, name: tag);
+        }
 
-    messageReceived(
-      messageType: messageType!,
-      message: msg.toJson(),
-      sessionController: sessionController,
-    );
-  };
+        if (messageType != null) {
+          messageReceived(
+            messageType: messageType,
+            message: msg.toJson(),
+            sessionController: sessionController,
+          );
+        }
+      }
+    },
+    linkState: (LinkStateEvent event) {
+      agoraRtmClientEventHandler.onConnectionStateChanged2?.call(event);
 
-  agoraRtmClient.onConnectionStateChanged2 = (state, reason) {
-    agoraRtmClientEventHandler.onConnectionStateChanged2?.call(state, reason);
-
-    log(
-      'Connection state changed : ${state.toString()}, reason : ${reason.toString()}',
-      level: Level.info.value,
-      name: tag,
-    );
-    if (state == RtmConnectionState.aborted) {
-      agoraRtmClient.logout();
-    }
-  };
-
-  agoraRtmClient.onError = (error) {
-    agoraRtmClientEventHandler.onError?.call(error);
-
-    log(
-      'Error Occurred while initializing the RTM client: ${error.hashCode}',
-      level: Level.error.value,
-      name: tag,
-    );
-  };
-
-  agoraRtmClient.onTokenExpired = () {
-    agoraRtmClientEventHandler.onTokenExpired?.call();
-
-    getRtmToken(
-      tokenUrl: sessionController.value.connectionData!.tokenUrl,
-      sessionController: sessionController,
-    );
-  };
-
-  agoraRtmClient.onPeersOnlineStatusChanged = (peersStatus) {
-    agoraRtmClientEventHandler.onPeersOnlineStatusChanged?.call(peersStatus);
-  };
-
-  agoraRtmClient.onTokenPrivilegeWillExpire = () {
-    agoraRtmClientEventHandler.onTokenPrivilegeWillExpire?.call();
-  };
+      log(
+        'Connection state changed : ${event.currentState?.toString()}, reason : ${event.reasonCode?.toString()}',
+        level: Level.info.value,
+        name: tag,
+      );
+      if (event.currentState == RtmLinkState.failed) {
+        agoraRtmClient.logout();
+      }
+    },
+    token: (TokenEvent event) {
+      if (event.eventType == RtmTokenEventType.willExpire) {
+        agoraRtmClientEventHandler.onTokenPrivilegeWillExpire?.call(event);
+      } else {
+        agoraRtmClientEventHandler.onTokenExpired?.call(event);
+        getRtmToken(
+          tokenUrl: sessionController.value.connectionData!.tokenUrl,
+          sessionController: sessionController,
+        );
+      }
+    },
+    presence: (PresenceEvent event) {
+      agoraRtmClientEventHandler.onPeersOnlineStatusChanged?.call(event);
+    },
+  );
 }

@@ -21,9 +21,9 @@ public final class GeneratedPluginRegistrant {
       Log.e(TAG, "Error registering plugin agora_rtc_engine, io.agora.agora_rtc_ng.AgoraRtcNgPlugin", e);
     }
     try {
-      flutterEngine.getPlugins().add(new io.agora.agorartm.AgoraRtmPlugin());
+      flutterEngine.getPlugins().add(new io.agora.agorartm.agora_rtm.AgoraRtmPlugin());
     } catch (Exception e) {
-      Log.e(TAG, "Error registering plugin agora_rtm, io.agora.agorartm.AgoraRtmPlugin", e);
+      Log.e(TAG, "Error registering plugin agora_rtm, io.agora.agorartm.agora_rtm.AgoraRtmPlugin", e);
     }
     try {
       flutterEngine.getPlugins().add(new io.agora.agora_uikit.AgoraUikitPlugin());
